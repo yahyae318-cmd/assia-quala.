@@ -4,7 +4,7 @@
 :root{--navy:#173b68;--blue:#2563eb;--sky:#eaf3ff;--ink:#17243a;--muted:#65748b;--line:#e3eaf3;--bg:#f5f8fc;--green:#13865b;--gold:#f3b63f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{background:linear-gradient(125deg,#132d50,#2466a4);color:white;padding:24px max(18px,calc((100% - 1100px)/2)) 22px}header h1{margin:0;font-size:clamp(25px,5vw,36px);letter-spacing:.3px}header p{margin:6px 0 0;color:#d9eaff}.wrap{max-width:1100px;margin:auto;padding:18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:-5px}.stat,.panel,.tile{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 4px 15px #19375a0a}.stat b{display:block;font-size:24px;color:var(--navy)}.stat span,.muted{color:var(--muted);font-size:13px}.nav{display:flex;gap:8px;overflow:auto;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:5}.nav button,.btn{border:0;border-radius:11px;padding:10px 14px;background:#e6eef9;color:var(--navy);font-weight:650;cursor:pointer;white-space:nowrap}.nav button.active,.btn.primary{background:var(--navy);color:white}.btn.green{background:var(--green);color:white}.btn:disabled{opacity:.45;cursor:not-allowed}h2{font-size:23px;margin:8px 0 14px}h3{margin:5px 0 8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.tile{cursor:pointer;transition:.15s}.tile:hover{transform:translateY(-2px);border-color:#a8c6ed}.tile.locked{opacity:.58;cursor:not-allowed}.pill{display:inline-block;background:var(--sky);color:#1d5591;border-radius:30px;padding:4px 9px;font-size:12px;font-weight:700}.progress{height:10px;background:#e7edf5;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#2582d7,#28b88a);width:0}.section{display:none}.section.active{display:block}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{flex:1}.question{padding:14px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff}.question label{display:block;margin:8px 0}.question input[type=text],textarea,input.answer{width:100%;padding:11px;border:1px solid #cbd6e4;border-radius:9px;font:inherit}textarea{min-height:100px;resize:vertical}.feedback{margin-top:8px;font-weight:650}.good{color:var(--green)}.bad{color:#b54747}.word{background:#f7faff;border:1px solid var(--line);border-radius:12px;padding:12px}.word b{font-size:18px}.arabic{direction:rtl;text-align:right;color:#55657b}.dialogue-line{padding:9px 12px;margin:7px 0;border-radius:10px;background:#f0f6ff}.dialogue-line strong{color:#174f89}.hidden{display:none}.small{font-size:12px;color:var(--muted)}footer{text-align:center;padding:25px;color:var(--muted)}canvas{width:100%;height:190px;border:1px solid var(--line);border-radius:12px;background:white}select{padding:9px;border:1px solid #cbd6e4;border-radius:9px;background:white}@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}.nav{margin:0 -12px;padding:12px}.stat{padding:12px}}
 </style></head><body>
 <header><div class="row"><div><h1>🌟 ASSIA QUALA</h1><p>ENGLISH ACADEMY · B1 INTERMEDIATE</p></div><div class="spacer"></div><span class="pill">Learn · Speak · Listen · Read · Write</span></div></header>
-<main class="wrap">
+<main class="wrap">\n<div id="audioStatus" class="small" role="status" aria-live="polite" style="margin:8px 0"></div>
 <div class="stats"><div class="stat"><b id="done">0/30</b><span>Weeks completed</span></div><div class="stat"><b id="points">0 ⭐</b><span>Total points</span></div><div class="stat"><b id="streak">0</b><span>Lessons passed</span></div><div class="stat"><b id="percent">0%</b><span>Course progress</span></div></div>
 <div class="nav" id="nav">
 <button class="active" data-tab="home">🏠 Home</button><button data-tab="course">📚 Lessons</button><button data-tab="vocab">🧠 Vocabulary</button><button data-tab="reading">📖 Reading</button><button data-tab="listening">🎧 Listening</button><button data-tab="dialogues">💬 Dialogues</button><button data-tab="speaking">🎤 Speaking</button><button data-tab="tests">🏆 Tests</button><button data-tab="progress">📈 Progress</button>
@@ -118,7 +118,38 @@ function example(i){return ['I have lived here for three years.','She usually ge
 function missionQuestions(i,d){let base=d.q;let qs=[base,['I ___ English every day.','study','studies','studying',0],['Yesterday, we ___ our project.','finish','finished','finishing',1],['You ___ ask for help if you need it.','should','should to','must to',0],['If I had more time, I ___ practise.','will','would','am',1]];return qs.map((q,j)=>'<div class="question"><b>'+(j+1)+'. '+q[0]+'</b><p class="arabic">اختر الإجابة الصحيحة</p>'+q.slice(1,4).map((v,k)=>'<label><input type="radio" name="mq'+j+'" value="'+k+'"> '+v+'</label>').join('')+'</div>').join('')}
 function gradeMission(i){let correct=[lessonDetails[i].q[4],0,1,0,1],score=0;correct.forEach((v,j)=>{let a=document.querySelector('input[name="mq'+j+'"]:checked');if(a&&+a.value===v)score++});let pct=score/5*100;let el=document.getElementById('missionfeedback');if(pct>=70){if(!state.passed.includes(i)){state.passed.push(i);state.points+=10;state.scores.push({week:i+1,score:pct})}el.textContent='ممتاز! Well done! You passed: '+score+'/5. The next mission is unlocked. +10 points ⭐';el.className='feedback good';save();renderWeeks()}else{el.textContent='حاول مرة أخرى. You scored '+score+'/5. Review the lesson and try again. تحتاج إلى 70٪ للنجاح.';el.className='feedback bad'}}
 function renderVocab(){document.getElementById('words').innerHTML=vocab.map(w=>'<div class="word"><b>'+w[0]+'</b><p>'+w[1]+'</p><p class="arabic">'+w[2]+'</p><button class="btn" onclick="speak('+JSON.stringify(w[0])+')">🔊 Listen</button></div>').join('')}
-function speak(t){if(!('speechSynthesis'in window)){alert('Audio speech is not supported by this browser.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?'ar-SA':'en-GB';u.rate=.9;speechSynthesis.speak(u)}
+let speechVoices=[];
+function loadSpeechVoices(){if(!('speechSynthesis'in window))return; speechVoices=window.speechSynthesis.getVoices()||[];}
+if('speechSynthesis'in window){loadSpeechVoices();window.speechSynthesis.addEventListener('voiceschanged',loadSpeechVoices);}
+function speak(t){
+ const statusId='audioStatus';
+ let status=document.getElementById(statusId);
+ if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){
+   if(status)status.textContent='Audio vocal non pris en charge par ce navigateur. Essaie Google Chrome ou Microsoft Edge.';
+   else alert('La synthèse vocale n’est pas prise en charge. Essaie Chrome ou Edge.');
+   return;
+ }
+ const textToSay=String(t||'').trim();
+ if(!textToSay){if(status)status.textContent='Aucun texte à lire.';return;}
+ const synth=window.speechSynthesis;
+ synth.cancel();
+ synth.resume();
+ const utterance=new SpeechSynthesisUtterance(textToSay);
+ const isArabic=/[\u0600-\u06FF]/.test(textToSay);
+ utterance.lang=isArabic?'ar':'en-US';
+ utterance.rate=0.88;
+ utterance.pitch=1;
+ const voices=synth.getVoices();
+ const preferred=voices.find(v=>isArabic?/^ar([-_]|$)/i.test(v.lang):/^en([-_]|-GB|-US)/i.test(v.lang));
+ if(preferred)utterance.voice=preferred;
+ utterance.onstart=()=>{if(status)status.textContent='🔊 Lecture audio en cours…';};
+ utterance.onend=()=>{if(status)status.textContent='✓ Lecture terminée.';};
+ utterance.onerror=(event)=>{if(status)status.textContent='Erreur audio ('+event.error+'). Vérifie le volume, la sortie audio et les voix installées dans ton navigateur.';};
+ // Some browsers populate voices only after the first request.
+ if(!voices.length){
+   setTimeout(()=>{loadSpeechVoices();const available=synth.getVoices();const v=available.find(x=>isArabic?/^ar([-_]|$)/i.test(x.lang):/^en([-_]|-GB|-US)/i.test(x.lang));if(v)utterance.voice=v;synth.speak(utterance);},250);
+ }else synth.speak(utterance);
+}
 function checkReading(){let a=[document.querySelector('input[name=r1]:checked')?.value,document.querySelector('input[name=r2]:checked')?.value,document.querySelector('input[name=r3]:checked')?.value];let s=a.filter((x,i)=>x===['a','b','a'][i]).length;document.getElementById('readfeedback').textContent='Your score: '+s+'/3'+(s===3?' — Excellent!':' — Review the text and try again.')}
 function checkListening(){let a=['oxford','10:15','four'];let ids=['l1','l2','l3'];let s=ids.filter((id,i)=>document.getElementById(id).value.toLowerCase().includes(a[i])).length;document.getElementById('listenfeedback').textContent='Your score: '+s+'/3. '+(s===3?'Excellent listening!':'Listen again and check the details.')}
 function checkDialogue(){let answers=[document.getElementById('d1').value.toLowerCase(),document.getElementById('d2').value.toLowerCase(),document.getElementById('d3').value.toLowerCase()];let ok=[answers[0].includes('museum'),answers[1].includes('10')||answers[1].includes('ten'),answers[2].includes('bus')];let n=ok.filter(Boolean).length;document.getElementById('dialogfeedback').textContent='تم تصحيح '+n+'/3 إجابات. '+(n===3?'Excellent!':'Suggested answers: the science museum; at 10 a.m.; by bus.');document.getElementById('dialogfeedback').className='feedback '+(n===3?'good':'bad')}
