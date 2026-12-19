@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#173b68"/>
+<circle cx="256" cy="210" r="124" fill="#eaf3ff"/>
+<path d="M142 184q57-25 114 10v133q-57-35-114-10z" fill="#fff" stroke="#2563eb" stroke-width="13" stroke-linejoin="round"/>
+<path d="M370 184q-57-25-114 10v133q57-35 114-10z" fill="#fff" stroke="#2563eb" stroke-width="13" stroke-linejoin="round"/>
+<path d="M256 194v133" stroke="#2563eb" stroke-width="12"/>
+<path d="m256 65 13 28 31 3-23 20 7 30-28-16-28 16 7-30-23-20 31-3z" fill="#f3b63f"/>
+<text x="256" y="410" text-anchor="middle" font-family="Arial,sans-serif" font-size="44" font-weight="700" fill="#fff">ASSIA</text>
+<text x="256" y="455" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-weight="700" fill="#b9dcff">QUALA</text>
+</svg>
