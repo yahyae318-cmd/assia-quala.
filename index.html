@@ -100,16 +100,16 @@ function openMission(i){
  if(i>0&&!state.passed.includes(i-1))return;
  let m=missions[i],d=lessonDetails[i],box=document.getElementById('lessonbox');
  box.classList.remove('hidden');
- const vocabHTML=d.v.map(w=>'<div class="word"><b>'+w[0]+'</b><p>'+w[1]+'</p><p class="arabic">'+w[2]+'</p><button class="btn" onclick="speak('+JSON.stringify(w[0])+')">🔊 Listen</button></div>').join('');
+ const vocabHTML=d.v.map(w=>'<div class="word"><b>'+w[0]+'</b><p>'+w[1]+'</p><p class="arabic">'+w[2]+'</p><button class="btn" data-speak="'+encodeURIComponent(w[0])+'">🔊 Listen</button></div>').join('');
  const dialogueHTML=d.dialog.map((line,j)=>'<div class="dialogue-line"><strong>'+(j%2?'Partner':'You')+':</strong> '+line+'</div>').join('');
  box.innerHTML='<span class="pill">MISSION '+(i+1)+' · WEEK '+(i+1)+'</span><h2>'+m[0]+'</h2>'+
  '<h3>1. Lesson explanation</h3><p>'+d.ex+'</p><p class="arabic">'+d.ar+'</p>'+
- '<h3>2. Examples</h3>'+d.exs.map((x,j)=>'<div class="question"><b>Example '+(j+1)+'</b><p>'+x+'</p><button class="btn" onclick="speak('+JSON.stringify(x)+')">🔊 Listen</button></div>').join('')+
+ '<h3>2. Examples</h3>'+d.exs.map((x,j)=>'<div class="question"><b>Example '+(j+1)+'</b><p>'+x+'</p><button class="btn" data-speak="'+encodeURIComponent(x)+'">🔊 Listen</button></div>').join('')+
  '<h3>3. Vocabulary for this mission</h3><div class="grid">'+vocabHTML+'</div>'+
- '<h3>4. Reading</h3><div class="question"><p>'+d.read+'</p><button class="btn" onclick="speak('+JSON.stringify(d.read)+')">🔊 Listen to the reading</button><p class="small">Read the text, then summarise its main idea in one or two sentences.</p><textarea id="mr'+i+'" placeholder="Write your short summary..."></textarea></div>'+
- '<h3>5. Listening</h3><div class="question"><p class="muted">Listen carefully and answer the question below.</p><button class="btn primary" onclick="speak('+JSON.stringify(d.listen)+')">▶ Play listening</button><p>'+d.listen+'</p><label><b>What is the main information you heard?</b></label><textarea id="ml'+i+'" placeholder="Write your answer in English..."></textarea></div>'+
- '<h3>6. Speaking</h3><div class="question"><p>'+d.prompt+'</p><button class="btn" onclick="speak('+JSON.stringify(d.prompt)+')">🔊 Hear the task</button> <button class="btn green" onclick="recogniseMission('+i+')">🎙️ Record my answer</button><p id="mspeak'+i+'" class="feedback"></p><p class="small">Microphone transcription depends on your browser and is not a professional pronunciation score.</p></div>'+
- '<h3>7. Dialogue</h3><div class="question">'+dialogueHTML+'<button class="btn" onclick="speak('+JSON.stringify(d.dialog.join(' '))+')">🔊 Listen to the dialogue</button><p class="arabic">اقرأ الحوار، ثم اكتب ردّك في الخانة التالية.</p><textarea id="md'+i+'" placeholder="Write your reply to continue the dialogue..."></textarea></div>'+
+ '<h3>4. Reading</h3><div class="question"><p>'+d.read+'</p><button class="btn" data-speak="'+encodeURIComponent(d.read)+'">🔊 Listen to the reading</button><p class="small">Read the text, then summarise its main idea in one or two sentences.</p><textarea id="mr'+i+'" placeholder="Write your short summary..."></textarea></div>'+
+ '<h3>5. Listening</h3><div class="question"><p class="muted">Listen carefully and answer the question below.</p><button class="btn primary" data-speak="'+encodeURIComponent(d.listen)+'">▶ Play listening</button><p>'+d.listen+'</p><label><b>What is the main information you heard?</b></label><textarea id="ml'+i+'" placeholder="Write your answer in English..."></textarea></div>'+
+ '<h3>6. Speaking</h3><div class="question"><p>'+d.prompt+'</p><button class="btn" data-speak="'+encodeURIComponent(d.prompt)+'">🔊 Hear the task</button> <button class="btn green" onclick="recogniseMission('+i+')">🎙️ Record my answer</button><p id="mspeak'+i+'" class="feedback"></p><p class="small">Microphone transcription depends on your browser and is not a professional pronunciation score.</p></div>'+
+ '<h3>7. Dialogue</h3><div class="question">'+dialogueHTML+'<button class="btn" data-speak="'+encodeURIComponent(d.dialog.join(' '))+'">🔊 Listen to the dialogue</button><p class="arabic">اقرأ الحوار، ثم اكتب ردّك في الخانة التالية.</p><textarea id="md'+i+'" placeholder="Write your reply to continue the dialogue..."></textarea></div>'+
  '<h3>8. Short test</h3><p class="muted">Answer the five questions. You need at least 70% to pass and unlock the next mission.</p><div id="missionquiz">'+missionQuestions(i,d)+'</div><button class="btn primary" onclick="gradeMission('+i+')">Submit mission test</button><p id="missionfeedback" class="feedback"></p>';
  box.scrollIntoView({behavior:'smooth'});
 }
@@ -117,7 +117,7 @@ function recogniseMission(i){let SR=window.SpeechRecognition||window.webkitSpeec
 function example(i){return ['I have lived here for three years.','She usually gets up at seven.','While I was walking home, it started to rain.','I am going to visit London next month.','The train is faster than the bus.'][i%5]}
 function missionQuestions(i,d){let base=d.q;let qs=[base,['I ___ English every day.','study','studies','studying',0],['Yesterday, we ___ our project.','finish','finished','finishing',1],['You ___ ask for help if you need it.','should','should to','must to',0],['If I had more time, I ___ practise.','will','would','am',1]];return qs.map((q,j)=>'<div class="question"><b>'+(j+1)+'. '+q[0]+'</b><p class="arabic">اختر الإجابة الصحيحة</p>'+q.slice(1,4).map((v,k)=>'<label><input type="radio" name="mq'+j+'" value="'+k+'"> '+v+'</label>').join('')+'</div>').join('')}
 function gradeMission(i){let correct=[lessonDetails[i].q[4],0,1,0,1],score=0;correct.forEach((v,j)=>{let a=document.querySelector('input[name="mq'+j+'"]:checked');if(a&&+a.value===v)score++});let pct=score/5*100;let el=document.getElementById('missionfeedback');if(pct>=70){if(!state.passed.includes(i)){state.passed.push(i);state.points+=10;state.scores.push({week:i+1,score:pct})}el.textContent='ممتاز! Well done! You passed: '+score+'/5. The next mission is unlocked. +10 points ⭐';el.className='feedback good';save();renderWeeks()}else{el.textContent='حاول مرة أخرى. You scored '+score+'/5. Review the lesson and try again. تحتاج إلى 70٪ للنجاح.';el.className='feedback bad'}}
-function renderVocab(){document.getElementById('words').innerHTML=vocab.map(w=>'<div class="word"><b>'+w[0]+'</b><p>'+w[1]+'</p><p class="arabic">'+w[2]+'</p><button class="btn" onclick="speak('+JSON.stringify(w[0])+')">🔊 Listen</button></div>').join('')}
+function renderVocab(){document.getElementById('words').innerHTML=vocab.map(w=>'<div class="word"><b>'+w[0]+'</b><p>'+w[1]+'</p><p class="arabic">'+w[2]+'</p><button class="btn" data-speak="'+encodeURIComponent(w[0])+'">🔊 Listen</button></div>').join('')}
 let speechVoices=[];
 function loadSpeechVoices(){if(!('speechSynthesis'in window))return; speechVoices=window.speechSynthesis.getVoices()||[];}
 if('speechSynthesis'in window){loadSpeechVoices();window.speechSynthesis.addEventListener('voiceschanged',loadSpeechVoices);}
@@ -150,6 +150,17 @@ function speak(t){
    setTimeout(()=>{loadSpeechVoices();const available=synth.getVoices();const v=available.find(x=>isArabic?/^ar([-_]|$)/i.test(x.lang):/^en([-_]|-GB|-US)/i.test(x.lang));if(v)utterance.voice=v;synth.speak(utterance);},250);
  }else synth.speak(utterance);
 }
+
+document.addEventListener('click',function(event){
+ const button=event.target.closest('[data-speak]');
+ if(!button)return;
+ event.preventDefault();
+ let textToRead='';
+ try{textToRead=decodeURIComponent(button.getAttribute('data-speak')||'');}
+ catch(error){textToRead=button.getAttribute('data-speak')||'';}
+ speak(textToRead);
+});
+
 function checkReading(){let a=[document.querySelector('input[name=r1]:checked')?.value,document.querySelector('input[name=r2]:checked')?.value,document.querySelector('input[name=r3]:checked')?.value];let s=a.filter((x,i)=>x===['a','b','a'][i]).length;document.getElementById('readfeedback').textContent='Your score: '+s+'/3'+(s===3?' — Excellent!':' — Review the text and try again.')}
 function checkListening(){let a=['oxford','10:15','four'];let ids=['l1','l2','l3'];let s=ids.filter((id,i)=>document.getElementById(id).value.toLowerCase().includes(a[i])).length;document.getElementById('listenfeedback').textContent='Your score: '+s+'/3. '+(s===3?'Excellent listening!':'Listen again and check the details.')}
 function checkDialogue(){let answers=[document.getElementById('d1').value.toLowerCase(),document.getElementById('d2').value.toLowerCase(),document.getElementById('d3').value.toLowerCase()];let ok=[answers[0].includes('museum'),answers[1].includes('10')||answers[1].includes('ten'),answers[2].includes('bus')];let n=ok.filter(Boolean).length;document.getElementById('dialogfeedback').textContent='تم تصحيح '+n+'/3 إجابات. '+(n===3?'Excellent!':'Suggested answers: the science museum; at 10 a.m.; by bus.');document.getElementById('dialogfeedback').className='feedback '+(n===3?'good':'bad')}
